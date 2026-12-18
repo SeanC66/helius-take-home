@@ -15,6 +15,7 @@
  *     missing slots for the backfill workers, then resume from the oldest replayable slot.
  * Writes are idempotent, so replaying slots we already stored is harmless.
  */
+import { pathToFileURL } from 'node:url';
 import {
   CommitmentLevel,
   LaserstreamClient,
@@ -45,6 +46,7 @@ export class LiveIndexer {
   private decodeErrors: DecodeError[] = [];
   private maxSlot = 0;
   private unparsed = 0;
+  private readonly runId = Date.now().toString(36); // keeps dead-letter keys unique across restarts
   private flushing: Promise<void> = Promise.resolve();
 
   constructor(private readonly db: pg.Pool) {}
@@ -61,7 +63,7 @@ export class LiveIndexer {
       try {
         this.rows.push(...decodeTransfers(fromGrpc(update.transaction as GrpcTxUpdate), MINTS));
       } catch (e) {
-        this.decodeErrors.push(e instanceof DecodeError ? e : new DecodeError(`unparsed:${slot}:${++this.unparsed}`, slot, String(e)));
+        this.decodeErrors.push(e instanceof DecodeError ? e : new DecodeError(`unparsed:${slot}:${this.runId}:${++this.unparsed}`, slot, String(e)));
       }
     } else if (update.blockMeta) {
       const ts = update.blockMeta.blockTime?.timestamp;
@@ -200,4 +202,4 @@ async function main() {
   process.on('SIGTERM', shutdown);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) await main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

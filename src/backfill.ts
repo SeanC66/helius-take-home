@@ -15,6 +15,7 @@
  * Every write is idempotent, so a range processed twice produces the same rows.
  */
 import os from 'node:os';
+import { pathToFileURL } from 'node:url';
 import { DecodeError, decodeTransfers, fromRpcJson, type RpcJsonTx, type TransferRow } from './decoder.js';
 import { ensurePartitions, insertDecodeErrors, insertTransfers, LIVE_STREAM, MINTS, pool, SLOTS_PER_PARTITION, upsertSlotTime } from './db.js';
 import { getBlock, rpc, RpcError, SLOT_MISSING_IN_STORAGE, SLOT_SKIPPED } from './rpc.js';
@@ -37,7 +38,13 @@ export async function seed(from: number, to: number, reason = 'initial'): Promis
   }
   // Newest first: recent data is what users query, and the oldest ranges are about to age out anyway.
   const ranges: [number, number][] = [];
-  for (let end = to; end >= from; end -= RANGE_SIZE) ranges.push([Math.max(from, end - RANGE_SIZE + 1), end]);
+  // Boundaries are aligned to multiples of RANGE_SIZE, so re-running seed with a later `to`
+  // (the live checkpoint moves every second) re-adds only the edge range, not the whole backfill.
+  for (let end = to; end >= from; ) {
+    const start = Math.max(from, Math.floor(end / RANGE_SIZE) * RANGE_SIZE);
+    ranges.push([start, end]);
+    end = start - 1;
+  }
   let added = 0;
   for (let i = 0; i < ranges.length; i += 5_000) {
     const batch = ranges.slice(i, i + 5_000);
@@ -194,7 +201,7 @@ export async function work(concurrency: number) {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [cmd, a, b] = process.argv.slice(2);
   const finalized = () => rpc<number>('getSlot', [{ commitment: 'finalized' }]);
   if (cmd === 'seed') {

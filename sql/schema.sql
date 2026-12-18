@@ -85,9 +85,15 @@ DECLARE
   slots_per_day constant bigint := 400000;
   lo bigint := (day_start / slots_per_day) * slots_per_day;
 BEGIN
-  EXECUTE format(
-    'CREATE TABLE IF NOT EXISTS token_transfers_%s PARTITION OF token_transfers FOR VALUES FROM (%s) TO (%s)',
-    lo, lo, lo + slots_per_day);
+  -- Several workers (or live + backfill) can reach a new day at the same moment, and
+  -- IF NOT EXISTS isn't race-safe: treat "someone else just created it" as success.
+  BEGIN
+    EXECUTE format(
+      'CREATE TABLE IF NOT EXISTS token_transfers_%s PARTITION OF token_transfers FOR VALUES FROM (%s) TO (%s)',
+      lo, lo, lo + slots_per_day);
+  EXCEPTION WHEN duplicate_table OR unique_violation THEN
+    NULL;
+  END;
 END $$;
 -- Retention: DROP TABLE token_transfers_<lo> for partitions whose upper bound is older than
 -- (current slot - 31 days of slots). Dropping a partition is instant and leaves no bloat.

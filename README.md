@@ -1,6 +1,6 @@
 # Solana token-transfer index (Helius take-home: reference implementation)
 
-Code behind the design doc. TypeScript + Postgres.
+Code behind the design doc. TypeScript + Postgres. Runs on Linux or macOS (on Windows, use WSL: the LaserStream SDK ships no Windows build).
 
 | File | What it is |
 |---|---|
