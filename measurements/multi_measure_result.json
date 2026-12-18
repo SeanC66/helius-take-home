@@ -1,0 +1,26 @@
+{
+ "_": {
+  "txs": 66800,
+  "failed_txs": 22092,
+  "all_transfers": 57794,
+  "skipped_slots": 1
+ },
+ "USDC": {
+  "transfers": 6930,
+  "plain": 3860,
+  "inner": 5384,
+  "mint_absent_from_tx": 2481
+ },
+ "USDT": {
+  "transfers": 825,
+  "plain": 569,
+  "inner": 680,
+  "mint_absent_from_tx": 311
+ },
+ "BONK": {
+  "transfers": 15,
+  "plain": 7,
+  "inner": 15,
+  "mint_absent_from_tx": 0
+ }
+}

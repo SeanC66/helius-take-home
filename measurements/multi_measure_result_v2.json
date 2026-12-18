@@ -1,0 +1,33 @@
+{
+ "_": {
+  "txs": 78291,
+  "failed_txs": 25990,
+  "all_transfers": 67355,
+  "skipped_slots": 1,
+  "unresolved_mint": 133
+ },
+ "USDC": {
+  "transfers": 8329,
+  "plain": 4528,
+  "inner": 6892,
+  "mint_absent_from_tx": 2713
+ },
+ "USDT": {
+  "transfers": 1541,
+  "plain": 1241,
+  "inner": 1380,
+  "mint_absent_from_tx": 914
+ },
+ "TRUMP": {
+  "transfers": 50,
+  "plain": 22,
+  "inner": 50,
+  "mint_absent_from_tx": 17
+ },
+ "PENGU": {
+  "transfers": 8,
+  "plain": 3,
+  "inner": 8,
+  "mint_absent_from_tx": 0
+ }
+}
